@@ -33,6 +33,7 @@
 /scripts
 /package
 /gulpfile.js
+/rollup.config.js
 /.gitattributes
 /.npmrc
 /.nvmrc

@@ -8,7 +8,7 @@
   "scripts": {
     "clean": "rimraf dist",
     "prebuild": "pnpm run clean && pnpm run lint",
-    "build": "gulp build",
+    "build": "rollup --config rollup.config.js",
     "pretdd": "pnpm run build",
     "tdd": "gulp tdd",
     "pretest": "pnpm run build",

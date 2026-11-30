@@ -22,13 +22,51 @@
  * SOFTWARE.
  */
 
-const rollup = require('rollup');
-const config = require('./rollup.config');
+// Required with prettier >= 2.3.0 with node 11
+require('globalthis').shim();
 
-module.exports = function build() {
-  return rollup.rollup(config).then((bundle) => (
-    Promise.all(config.output.map((output) => (
-      bundle.write(output)
-    )))
-  ));
+const path = require('node:path');
+const stripBanner = require('rollup-plugin-strip-banner');
+const babel = require('@rollup/plugin-babel').default;
+const license = require('rollup-plugin-license');
+const prettier = require('rollup-plugin-prettier');
+const pkg = require('./package.json');
+
+module.exports = {
+  input: path.join(__dirname, 'src', 'index.js'),
+  output: [
+    {
+      format: 'cjs',
+      file: path.join(__dirname, 'dist', 'index.js'),
+      exports: 'default',
+    },
+  ],
+
+  plugins: [
+    stripBanner(),
+
+    babel({
+      envName: 'rollup',
+      babelHelpers: 'bundled',
+    }),
+
+    license({
+      banner: {
+        content: {
+          file: path.join(__dirname, 'LICENSE'),
+        },
+      },
+    }),
+
+    prettier({
+      parser: 'babel',
+    }),
+  ],
+
+  external: [
+    'node:path',
+
+    ...Object.keys(pkg.dependencies),
+    ...Object.keys(pkg.peerDependencies),
+  ],
 };

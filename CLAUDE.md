@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 itself needs a recent Node, but CI installs its standalone binary, so the Node 18–21 runners still work). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. npm scripts are being migrated from gulp tasks (`gulpfile.js` → `scripts/*`) to the official CLIs of each tool: `clean` runs `rimraf dist`, `lint` runs `eslint`, and tasks are chained with `pre*` npm scripts in `package.json` (`prebuild` runs `clean` and `lint`, `pretest`/`pretdd` run `build`, `prerelease:*` run `test`); the remaining steps still delegate to gulp. Don't add a `prerelease` script: `release` is an alias of `release:minor`, so the tests would run twice.
+Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 itself needs a recent Node, but CI installs its standalone binary, so the Node 18–21 runners still work). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. npm scripts are being migrated from gulp tasks (`gulpfile.js` → `scripts/*`) to the official CLIs of each tool: `clean` runs `rimraf dist`, `lint` runs `eslint`, `build` runs `rollup --config rollup.config.js`, and tasks are chained with `pre*` npm scripts in `package.json` (`prebuild` runs `clean` and `lint`, `pretest`/`pretdd` run `build`, `prerelease:*` run `test`); the remaining steps still delegate to gulp. Don't add a `prerelease` script: `release` is an alias of `release:minor`, so the tests would run twice.
 
 - `pnpm test` — runs **clean → lint → build → Jasmine**. Lint errors (including warnings) fail the test run.
 - `pnpm run lint` — `eslint --max-warnings 0 .` (airbnb-base): lints every `.js` file of the project except what `.eslintignore` excludes (`dist`, vendored Bower packages). Any warning is treated as an error. To lint only some files, call ESLint directly (`pnpm run lint <file>` would lint the whole project plus `<file>`):
@@ -39,7 +39,7 @@ Unit tests spy on `bower.list` / `_bower.commands.list` using JSON fixtures in `
 ## Build & release notes
 
 - Babel targets Node 14: the default env emits CommonJS (used by `@babel/register` for gulp/tests); the `rollup` env keeps ES modules for bundling. `babel-plugin-add-module-exports` makes the CJS default export work as `require(...)`.
-- The Rollup build (`scripts/build/rollup.config.js`) strips source banners, prepends `LICENSE` as banner, and formats output with Prettier. `node:path`, dependencies and peerDependencies are external.
+- The Rollup build (`rollup.config.js`) strips source banners, prepends `LICENSE` as banner, and formats output with Prettier. `node:path`, dependencies and peerDependencies are external.
 - `dist/` is not committed on master: `release:*` tasks force-add `dist`, run `npm version`, then `git rm` it again in a "prepare next release" commit.
 - Every source file carries the MIT license header; keep it on new files.
 

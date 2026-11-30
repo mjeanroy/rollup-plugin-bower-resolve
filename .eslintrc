@@ -16,7 +16,8 @@
         "sample/**",
         "scripts/**",
         "test/**",
-        "gulpfile.js"
+        "gulpfile.js",
+        "rollup.config.js"
       ]
     }],
 
