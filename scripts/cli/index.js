@@ -27,9 +27,9 @@ const { parseArgs } = require('node:util');
 const config = require('../config');
 
 /**
- * Read CLI options shared by the `lint` and `test:unit` tasks:
- * - `--file <path>`: file (or directory / glob) to process, may be repeated.
- * - `--filter <regexp>`: only run specs whose full name matches (tests only).
+ * Read CLI options of the `test:unit` task:
+ * - `--file <path>`: spec file (or directory / glob) to run, may be repeated.
+ * - `--filter <regexp>`: only run specs whose full name matches.
  *
  * @return {Object} The options: `files` (paths relative to the project root) and `filter` (optional string).
  */

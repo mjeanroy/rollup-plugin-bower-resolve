@@ -8,14 +8,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 itself needs a recent Node, but CI installs its standalone binary, so the Node 18–21 runners still work). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. npm scripts are being migrated from gulp tasks (`gulpfile.js` → `scripts/*`) to the official CLIs of each tool: `clean` runs `rimraf dist`, and tasks are chained with `pre*` npm scripts in `package.json` (`prebuild` runs `clean`, `pretest`/`pretdd` run `build`, `prerelease:*` run `test`); the remaining steps still delegate to gulp. Don't add a `prerelease` script: `release` is an alias of `release:minor`, so the tests would run twice.
+Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 itself needs a recent Node, but CI installs its standalone binary, so the Node 18–21 runners still work). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. npm scripts are being migrated from gulp tasks (`gulpfile.js` → `scripts/*`) to the official CLIs of each tool: `clean` runs `rimraf dist`, `lint` runs `eslint`, and tasks are chained with `pre*` npm scripts in `package.json` (`prebuild` runs `clean` and `lint`, `pretest`/`pretdd` run `build`, `prerelease:*` run `test`); the remaining steps still delegate to gulp. Don't add a `prerelease` script: `release` is an alias of `release:minor`, so the tests would run twice.
 
 - `pnpm test` — runs **clean → lint → build → Jasmine**. Lint errors (including warnings) fail the test run.
-- `pnpm run lint` — ESLint (airbnb-base) over root `*.js`, `src/`, `test/`, `scripts/`. Any warning is treated as an error. Lint only some files with `--file` (repeatable; a path that matches nothing fails):
+- `pnpm run lint` — `eslint --max-warnings 0 .` (airbnb-base): lints every `.js` file of the project except what `.eslintignore` excludes (`dist`, vendored Bower packages). Any warning is treated as an error. To lint only some files, call ESLint directly (`pnpm run lint <file>` would lint the whole project plus `<file>`):
   ```sh
-  pnpm run lint --file src/bower.js --file test/bower-spec.js
+  pnpm exec eslint --max-warnings 0 src/bower.js test/bower-spec.js
   ```
-  `--file` only affects the standalone `lint` task; `build`, `test`, `tdd` and `release` always lint the whole project.
 - `pnpm run build` — clean + lint + Rollup bundle to `dist/index.js`.
 - `pnpm run tdd` — build once, then watch `src/` and `test/` and re-run Jasmine on change.
 - `pnpm run test:unit` — runs Jasmine only (no clean/lint/build). Narrow the run with `--file` (repeatable, path relative to repo root) and/or `--filter` (regexp matched against the full spec name):

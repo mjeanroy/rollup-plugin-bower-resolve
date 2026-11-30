@@ -28,19 +28,15 @@ require('@babel/register')({
   ],
 });
 
-const gulp = require('gulp');
-const lint = require('./scripts/lint');
 const build = require('./scripts/build');
 const test = require('./scripts/test');
 const release = require('./scripts/release');
 const changelog = require('./scripts/changelog');
 
-// Tasks are chained with `pre*` npm scripts in package.json: `prebuild` runs `clean`,
+// Tasks are chained with `pre*` npm scripts in package.json: `prebuild` runs `clean` and `lint`,
 // `pretest` and `pretdd` run `build`, and `prerelease:*` run `test`.
-// The build always lints the whole project: `--file` only restricts the standalone `lint` task.
 module.exports = {
-  'lint': lint.lintCli,
-  'build': gulp.series(lint.lint, build),
+  'build': build,
   'tdd': test.tdd,
   'test:unit': test.test,
   'release:patch': release.patch,
