@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 itself needs a recent Node, but CI installs its standalone binary, so the Node 18–21 runners still work). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. npm scripts are being migrated from gulp tasks (`gulpfile.js` → `scripts/*`) to the official CLIs of each tool: `clean` runs `rimraf dist`, `lint` runs `eslint`, `build` runs `rollup --config rollup.config.js`, and tasks are chained with `pre*` npm scripts in `package.json` (`prebuild` runs `clean` and `lint`, `pretest`/`pretdd` run `build`, `prerelease:*` run `test`); the remaining steps still delegate to gulp. Don't add a `prerelease` script: `release` is an alias of `release:minor`, so the tests would run twice.
+Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 itself needs a recent Node, but CI installs its standalone binary, so the Node 18–21 runners still work). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. npm scripts are being migrated from gulp tasks (`gulpfile.js` → `scripts/*`) to the official CLIs of each tool: `clean` runs `rimraf dist`, `lint` runs `eslint`, `build` runs `rollup --config rollup.config.js`, `test:unit` runs `jasmine --config=jasmine.json`, and tasks are chained with `pre*` npm scripts in `package.json` (`prebuild` runs `clean` and `lint`, `pretest`/`pretdd` run `build`, `prerelease:*` run `test`); the remaining steps still delegate to gulp. Don't add a `prerelease` script: `release` is an alias of `release:minor`, so the tests would run twice.
 
 - `pnpm test` — runs **clean → lint → build → Jasmine**. Lint errors (including warnings) fail the test run.
 - `pnpm run lint` — `eslint --max-warnings 0 .` (airbnb-base): lints every `.js` file of the project except what `.eslintignore` excludes (`dist`, vendored Bower packages). Any warning is treated as an error. To lint only some files, call ESLint directly (`pnpm run lint <file>` would lint the whole project plus `<file>`):
@@ -16,13 +16,13 @@ Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 it
   pnpm exec eslint --max-warnings 0 src/bower.js test/bower-spec.js
   ```
 - `pnpm run build` — clean + lint + Rollup bundle to `dist/index.js`.
-- `pnpm run tdd` — build once, then watch `src/` and `test/` and re-run Jasmine on change.
-- `pnpm run test:unit` — runs Jasmine only (no clean/lint/build). Narrow the run with `--file` (repeatable, path relative to repo root) and/or `--filter` (regexp matched against the full spec name):
+- `pnpm run tdd` — build once, then run Jasmine with `node --watch`: the process restarts when a loaded file (`src/`, specs) changes. New spec files are only picked up after restarting `tdd`.
+- `pnpm run test:unit` — runs Jasmine only (no clean/lint/build). Narrow the run with spec files (positional, relative to repo root) and/or `--filter=` (regexp matched against the full spec name; the `=` is required):
   ```sh
-  pnpm run test:unit --file test/bower-spec.js
-  pnpm run test:unit --file test/bower-spec.js --filter "transitive dependencies"
+  pnpm run test:unit test/bower-spec.js
+  pnpm run test:unit test/bower-spec.js --filter="transitive dependencies"
   ```
-  `--file`/`--filter` are parsed by the shared `scripts/cli/index.js`. Don't run spec files with the plain `jasmine` CLI: specs are ES modules that need `@babel/register` and a custom Jasmine loader that loads them with `require` (`scripts/test/loader.js`, wired in `scripts/test/index.js`; Jasmine 7 dropped the `jsLoader` option).
+  The same arguments work with `pnpm test`. Jasmine is configured in `jasmine.json`: always pass `--config=jasmine.json`, because specs are ES modules that need `@babel/register` (`requires`) and a custom loader that loads them with `require` (`scripts/test/loader.js`; Jasmine 7 dropped the `jsLoader` option).
 
 ## Architecture
 

@@ -34,6 +34,7 @@
 /package
 /gulpfile.js
 /rollup.config.js
+/jasmine.json
 /.gitattributes
 /.npmrc
 /.nvmrc

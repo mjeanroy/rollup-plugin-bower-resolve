@@ -28,15 +28,12 @@ require('@babel/register')({
   ],
 });
 
-const test = require('./scripts/test');
 const release = require('./scripts/release');
 const changelog = require('./scripts/changelog');
 
 // Tasks are chained with `pre*` npm scripts in package.json: `prebuild` runs `clean` and `lint`,
 // `pretest` and `pretdd` run `build`, and `prerelease:*` run `test`.
 module.exports = {
-  'tdd': test.tdd,
-  'test:unit': test.test,
   'release:patch': release.patch,
   'release:minor': release.minor,
   'release:major': release.major,
