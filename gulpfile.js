@@ -29,28 +29,22 @@ require('@babel/register')({
 });
 
 const gulp = require('gulp');
-const clean = require('./scripts/clean');
 const lint = require('./scripts/lint');
 const build = require('./scripts/build');
 const test = require('./scripts/test');
 const release = require('./scripts/release');
 const changelog = require('./scripts/changelog');
 
-// Chained tasks (build, test, release) always lint the whole project:
-// `--file` only restricts the standalone `lint` task.
-const prebuild = gulp.series(clean, lint.lint);
-const pretest = gulp.series(prebuild, build);
-const prerelease = gulp.series(pretest, test.test);
-
+// Tasks are chained with `pre*` npm scripts in package.json: `prebuild` runs `clean`,
+// `pretest` and `pretdd` run `build`, and `prerelease:*` run `test`.
+// The build always lints the whole project: `--file` only restricts the standalone `lint` task.
 module.exports = {
-  'clean': clean,
   'lint': lint.lintCli,
-  'build': gulp.series(prebuild, build),
-  'tdd': gulp.series(pretest, test.tdd),
-  'test': gulp.series(pretest, test.test),
+  'build': gulp.series(lint.lint, build),
+  'tdd': test.tdd,
   'test:unit': test.test,
-  'release:patch': gulp.series(prerelease, release.patch),
-  'release:minor': gulp.series(prerelease, release.minor),
-  'release:major': gulp.series(prerelease, release.major),
+  'release:patch': release.patch,
+  'release:minor': release.minor,
+  'release:major': release.major,
   'changelog': changelog,
 };
