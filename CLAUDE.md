@@ -50,10 +50,11 @@ Unit tests spy on `bower.list` / `_bower.commands.list` using JSON fixtures in `
 
 ## Conventions
 
-- **Commits** follow Conventional Commits (`feat:`, `fix:`, `chore:`, `chore(ci):`, `docs:`…): `pnpm run changelog` generates `CHANGELOG.md` from them.
+- **Commits** follow Conventional Commits (`feat:`, `fix:`, `chore:`, `chore(ci):`, `docs:`…).
+- **CHANGELOG.md** is maintained by hand: one human-readable line per user-facing change, and a single "Dependency upgrades." line for dependency bumps.
 - **Lint gotchas** (`.eslintrc`): `valid-jsdoc` requires a `@return` tag (even for `void`) and descriptions on every `@param`/`@return`, and its parser rejects record types such as `{{files: Array<string>}}`: use `{Object}` and describe the fields in prose. Max line length is 140.
 - **Node support**: published code (`src/`) must run on Node 14 (`engines: >=14`, Babel targets Node 14). Babel transpiles syntax but not APIs, so don't use newer Node/JS APIs in `src/`. Dev tooling (`scripts/`, `test/`) may use newer APIs (e.g. `util.parseArgs`): CI runs Node 22–26 (Rollup 5 needs Node >= 22.22) and `.nvmrc` pins 26.13.0.
 - **README** is the user documentation and is maintained by hand:
-  - Every new option or behaviour change must be documented there, including the version in which it was introduced (e.g. `// Since 3.2.0`), and added to the README changelog section.
+  - Every new option or behaviour change must be documented there, including the version in which it was introduced (e.g. `// Since 3.2.0`), and added to `CHANGELOG.md`.
   - All README examples must work and compile against the current API; update them whenever the API changes.
 - `test/it/*/vendors/` are committed third-party Bower packages used by the integration tests: they are excluded from lint and must not be edited.
