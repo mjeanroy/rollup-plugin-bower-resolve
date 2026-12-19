@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; pnpm 12 itself needs a recent Node, but CI installs its standalone binary, so the Node 18–21 runners still work). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. All npm scripts delegate to gulp tasks in `gulpfile.js` → `scripts/*`.
+Package manager is **pnpm 12** (CI pins 12.23.0 through `pnpm/setup`; CI installs pnpm's standalone binary). pnpm settings live in `pnpm-workspace.yaml` (including supply-chain policies such as `minimumReleaseAge`): since pnpm 11, pnpm only reads auth/registry settings from `.npmrc`, which is kept for npm (`npm version` in the release task). Don't add `engines.pnpm`: it is published with the package and would affect plugin users. All npm scripts delegate to gulp tasks in `gulpfile.js` → `scripts/*`.
 
 - `pnpm test` — runs **clean → lint → build → Jasmine**. Lint errors (including warnings) fail the test run.
 - `pnpm run lint` — ESLint (airbnb-base) over root `*.js`, `src/`, `test/`, `scripts/`. Any warning is treated as an error. Lint only some files with `--file` (repeatable; a path that matches nothing fails):
@@ -46,13 +46,13 @@ Unit tests spy on `bower.list` / `_bower.commands.list` using JSON fixtures in `
 
 ## Dependencies
 
-- Do not bump `@babel/*` to 8.x yet. Babel 8 is ESM-only and needs Node >= 22.18, which breaks the Node 18 CI jobs, and `@rollup/plugin-babel` still declares `@babel/core ^7`. Dependabot ignores `@babel/*` majors for the same reason. Upgrading later also requires `require('@babel/register').default(...)` in `gulpfile.js`.
+- Do not bump `@babel/*` to 8.x yet. Babel 8 is ESM-only and needs Node >= 22.18 (fine for CI, which runs Node 22+), but `@rollup/plugin-babel` still declares `@babel/core ^7`. Dependabot ignores `@babel/*` majors for the same reason. Upgrading later also requires `require('@babel/register').default(...)` in `gulpfile.js`.
 
 ## Conventions
 
 - **Commits** follow Conventional Commits (`feat:`, `fix:`, `chore:`, `chore(ci):`, `docs:`…): `pnpm run changelog` generates `CHANGELOG.md` from them.
 - **Lint gotchas** (`.eslintrc`): `valid-jsdoc` requires a `@return` tag (even for `void`) and descriptions on every `@param`/`@return`, and its parser rejects record types such as `{{files: Array<string>}}`: use `{Object}` and describe the fields in prose. Max line length is 140.
-- **Node support**: published code (`src/`) must run on Node 14 (`engines: >=14`, Babel targets Node 14). Babel transpiles syntax but not APIs, so don't use newer Node/JS APIs in `src/`. Dev tooling (`scripts/`, `test/`) may use newer APIs (e.g. `util.parseArgs`): CI runs Node 18–26 and `.nvmrc` pins 20.12.2.
+- **Node support**: published code (`src/`) must run on Node 14 (`engines: >=14`, Babel targets Node 14). Babel transpiles syntax but not APIs, so don't use newer Node/JS APIs in `src/`. Dev tooling (`scripts/`, `test/`) may use newer APIs (e.g. `util.parseArgs`): CI runs Node 22–26 (Rollup 5 needs Node >= 22.22) and `.nvmrc` pins 26.13.0.
 - **README** is the user documentation and is maintained by hand:
   - Every new option or behaviour change must be documented there, including the version in which it was introduced (e.g. `// Since 3.2.0`), and added to the README changelog section.
   - All README examples must work and compile against the current API; update them whenever the API changes.

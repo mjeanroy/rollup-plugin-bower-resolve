@@ -43,6 +43,6 @@ updates:
           - "jasmine-core"
     ignore:
       # babel@8 is esm-only and requires node >= 22.18, and @rollup/plugin-babel only supports @babel/core@^7.
-      # Ignore major until node < 22 support is dropped (likely with rollup@5) and @rollup/plugin-babel supports babel 8.
+      # Ignore major until @rollup/plugin-babel supports babel 8 (CI already runs node >= 22).
       - dependency-name: "@babel/*"
         update-types: ["version-update:semver-major"]
