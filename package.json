@@ -48,7 +48,7 @@
     "rimraf": "6.1.5",
     "rollup": "4.70.2",
     "rollup-plugin-license": "3.7.2",
-    "rollup-plugin-prettier": "4.2.0",
+    "rollup-plugin-prettier": "4.3.0",
     "rollup-plugin-strip-banner": "3.2.0",
     "tmp": "0.2.7"
   },
